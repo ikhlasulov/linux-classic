@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="README/computer.svg" alt="Linux Classic" width="160"/>
+  <img src="README/computer.png" alt="Linux Classic" width="128"/>
 </p>
 
 <h1 align="center">Linux Classic</h1>
@@ -119,7 +119,7 @@ Panel/                бэкап раскладки панели для xfce4-pa
 README/first.png      рабочий стол с Mousepad, Thunar и меню Whisker
 README/second.png     контекстные меню рабочего стола и приложений
 install.sh            установщик
-README/computer.svg   маскот этого README
+README/computer.png   маскот этого README
 ```
 
 ## Благодарности

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="README/computer.svg" alt="Linux Classic" width="160"/>
+  <img src="README/computer.png" alt="Linux Classic" width="128"/>
 </p>
 
 <h1 align="center">Linux Classic</h1>
@@ -114,7 +114,7 @@ Panel/                xfce4-panel-profiles backup of the panel layout
 README/first.png      desktop with Mousepad, Thunar and the Whisker menu
 README/second.png     desktop and applications context menus
 install.sh            installer
-README/computer.svg   the mascot of this README
+README/computer.png   the mascot of this README
 ```
 
 ## Credits
