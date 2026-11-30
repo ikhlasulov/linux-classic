@@ -69,9 +69,13 @@ cd linux-classic
 ```
 
 The installer copies the theme into your home directory, loads the panel
-profile and applies the Xfce settings via `xfconf-query`; the changes take
-effect immediately. If fontconfig blocks bitmap fonts, it disables the
-blocking rule with `sudo`, asking for the password only when needed.
+profile and applies the Xfce settings via `xfconf-query`. If fontconfig blocks
+bitmap fonts, it disables the blocking rule with `sudo`, asking for the
+password only when needed.
+
+After the installer finishes, **log out of the Xfce session and log back in**.
+Some applications and desktop components keep the old theme, fonts and cursors
+until they are restarted; a fresh session applies everything consistently.
 
 ### Manual
 
@@ -101,7 +105,8 @@ file the same way.
 ## Updating
 
 Download the new release and run `./install.sh` again; or replace the
-directories listed above and run `fc-cache -f`.
+directories listed above and run `fc-cache -f`. Then log out of Xfce and log
+back in, just as after a fresh installation.
 
 ## Project structure
 
