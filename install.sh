@@ -1,7 +1,8 @@
 #!/bin/sh
 # Linux Classic - installer for Xfce 4.16.
 # Installs the GTK/xfwm4 theme, the icon+cursors theme, the sound theme,
-# the bitmap fonts and the panel profile, then applies the Xfce settings.
+# the terminal profile, the bitmap fonts and the panel profile, then applies
+# the Xfce settings.
 set -eu
 
 SRC=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -12,6 +13,7 @@ THEME_DIR="$HOME/.themes"
 ICON_DIR="$HOME/.icons"
 FONT_DIR="$HOME/.local/share/fonts"
 SOUND_DIR="$HOME/.local/share/sounds"
+TERMINAL_DIR="$HOME/.config/xfce4/terminal"
 
 # Names used by older releases, when icons and cursors were split up.
 LEGACY_ICONS="Linux-Classic-tux Linux-Classic_Standard_Cursors"
@@ -60,6 +62,32 @@ gtk3_add_module() { # module
     else
         gtk3_setting gtk-modules "$1"
     fi
+}
+
+# Merge the theme's terminal profile into the user's terminalrc. Keys that
+# are not in the theme (for example a custom colour scheme) are left alone.
+merge_terminalrc() { # source
+    mkdir -p "$TERMINAL_DIR"
+    if [ ! -f "$TERMINAL_DIR/terminalrc" ]; then
+        cp "$1" "$TERMINAL_DIR/terminalrc"
+        return 0
+    fi
+    if ! grep -q '^\[Configuration\]' "$TERMINAL_DIR/terminalrc"; then
+        printf '[Configuration]\n' >>"$TERMINAL_DIR/terminalrc"
+    fi
+    while IFS= read -r line; do
+        case "$line" in
+            ''|'['*) continue ;;
+            *=*) ;;
+            *) continue ;;
+        esac
+        key=${line%%=*}
+        if grep -q "^$key=" "$TERMINAL_DIR/terminalrc"; then
+            sed -i "0,/^$key=/s|^$key=.*|$line|" "$TERMINAL_DIR/terminalrc"
+        else
+            sed -i "/^\[Configuration\]/a $line" "$TERMINAL_DIR/terminalrc"
+        fi
+    done <"$1"
 }
 
 # Panel plugin ids of the clock plugins in the current layout.
@@ -140,6 +168,9 @@ gtk3_setting gtk-sound-theme-name "$NAME"
 gtk3_setting gtk-enable-event-sounds true
 gtk3_setting gtk-enable-input-feedback-sounds true
 gtk3_add_module canberra-gtk-module
+
+# Keep the terminal look consistent with the rest of the theme.
+merge_terminalrc "$SRC/Terminal/terminalrc"
 
 if command -v fc-cache >/dev/null 2>&1; then
     fc-cache -f >/dev/null 2>&1 || true

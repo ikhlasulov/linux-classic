@@ -58,9 +58,11 @@ example): the installer disables the blocking rule so the Cronyx fonts render.
 - **System sounds** — the Windows 95 sound scheme from Chicago95: the startup
   chime, the dialog dings, the recycle-bin sound and the classic login/logout
   sounds, installed as the `Linux-Classic` sound theme.
+- **Terminal profile** — Xfce Terminal with the system pixel font, a block
+  cursor, no blinking or bell, tabs on top and an 80×24 default window.
 - **Installer** — one `./install.sh` installs everything and tunes Xfce:
-  fonts, icon sizes, compositing, notifications, sounds, Thunar views and the
-  desktop background.
+  fonts, icon sizes, compositing, notifications, sounds, terminal settings,
+  Thunar views and the desktop background.
 
 ## Installation
 
@@ -82,6 +84,10 @@ enabled in Xfce 4.16 through XSETTINGS and GTK's `settings.ini`. Xfce has no
 built-in login sound, so the installer also adds
 `~/.config/autostart/linux-classic-startup.desktop`, which plays the classic
 startup chime. Remove that file if you prefer a silent login.
+
+The installer also merges `Terminal/terminalrc` into
+`~/.config/xfce4/terminal/terminalrc`. Keys the theme does not set, such as a
+custom terminal colour scheme, are preserved.
 
 After the installer finishes, **log out of the Xfce session and log back in**.
 Some applications and desktop components keep the old theme, fonts and cursors
@@ -117,6 +123,15 @@ The `*.disabled` files are Chicago95's silent placeholders. Rename one to
 `.wav` to enable that event; for example, `button-pressed.disabled` becomes
 `button-pressed.wav`.
 
+For the terminal, copy `Terminal/terminalrc` to
+`~/.config/xfce4/terminal/terminalrc` (or merge only the keys you want) and
+restart Xfce Terminal:
+
+```bash
+mkdir -p ~/.config/xfce4/terminal
+cp Terminal/terminalrc ~/.config/xfce4/terminal/terminalrc
+```
+
 ### Bitmap fonts on Debian and friends
 
 Some distributions ship a fontconfig rule that rejects bitmap fonts — and the
@@ -132,9 +147,9 @@ file the same way.
 ## Updating
 
 Download the new release and run `./install.sh` again; or replace the
-directories listed above and run `fc-cache -f`. The sound theme and the
-startup entry are refreshed as well. Then log out of Xfce and log back in,
-just as after a fresh installation.
+directories listed above and run `fc-cache -f`. The sound theme, the startup
+entry and the terminal profile are refreshed as well. Then log out of Xfce
+and log back in, just as after a fresh installation.
 
 ## Project structure
 
@@ -142,6 +157,7 @@ just as after a fresh installation.
 Theme/Linux-Classic   GTK 2, GTK 3, xfwm4, Metacity and notify themes
 Icons/Linux-Classic   icon theme with the cursor set — one name for both
 Sounds/Linux-Classic  classic Windows 95 sound theme (WAV)
+Terminal/terminalrc   Xfce Terminal appearance and behaviour
 Fonts/cronyx          Cronyx Cyrillic bitmap fonts (OTB)
 Fonts/vga             Less/More Perfect DOS VGA fonts (TTF)
 Panel/                xfce4-panel-profiles backup of the panel layout
