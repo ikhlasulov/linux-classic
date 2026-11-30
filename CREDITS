@@ -1,0 +1,30 @@
+Linux Classic — CREDITS
+=======================
+
+Linux Classic is an Xfce 4.16 total-conversion theme.
+Author: Ikhlasulov — https://github.com/ikhlasulov
+
+It is a rework of Chicago95, and most of the resources below were taken
+from https://github.com/grassmunk/Chicago95 (license: GPL-3.0+/MIT):
+
+  - GTK 2 and GTK 3 themes (beveled widget style, notify styling)
+  - xfwm4 window decorations and the Metacity theme
+  - icon theme (Tux-flavoured rework of the Chicago95 icons)
+  - X11 cursor set
+  - panel artwork, start buttons and mascot images (Tux, Puffy, Xue,
+    Whisker sidebar)
+
+Chicago95 is itself based on Xfce-Redmond by dbbolton.
+
+Fonts:
+
+  - Cronyx Cyrillic bitmap fonts (Fonts/cronyx) — the classic X11 KOI8-R
+    font set (Helvetica, Courier and Times analogues), converted to the
+    OTB bitmap format.
+  - Less Perfect DOS VGA and More Perfect DOS VGA (Fonts/vga) — by VileR,
+    https://int10h.org/oldschool-pc-fonts/
+
+The combined Linux Classic distribution is licensed under the GNU General
+Public License, version 3 or later — see the LICENSE file. The original
+copyright and license notices of the derived assets remain with their
+authors.

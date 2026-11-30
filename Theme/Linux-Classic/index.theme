@@ -1,0 +1,12 @@
+[Desktop Entry]
+Encoding=UTF-8
+Name=Linux Classic
+Type=X-GNOME-Metatheme
+Comment=A Windows 95 style theme. Based on Chicago95.
+
+[X-GNOME-Metatheme]
+GtkTheme=Linux-Classic
+MetacityTheme=Linux-Classic
+IconTheme=Linux-Classic
+CursorTheme=Linux-Classic
+CursorSize=32
