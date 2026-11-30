@@ -11,6 +11,7 @@ from https://github.com/grassmunk/Chicago95 (license: GPL-3.0+/MIT):
   - xfwm4 window decorations and the Metacity theme
   - icon theme (Tux-flavoured rework of the Chicago95 icons)
   - X11 cursor set
+  - system sound scheme (the classic Windows 95 sounds)
   - panel artwork, start buttons and mascot images (Tux, Puffy, Xue,
     Whisker sidebar)
 

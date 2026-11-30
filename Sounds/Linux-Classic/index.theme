@@ -1,0 +1,7 @@
+[Sound Theme]
+Name=Linux-Classic
+Comment=Classic Windows 95 system sounds from Chicago95
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

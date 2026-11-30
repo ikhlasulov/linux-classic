@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Linux Classic startup sound
+Comment=Play the classic Windows 95 startup chime
+Exec=sh -c 'sleep 2; exec canberra-gtk-play -i desktop-login'
+TryExec=canberra-gtk-play
+Terminal=false
+NoDisplay=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

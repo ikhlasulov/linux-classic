@@ -58,8 +58,12 @@ Cronyx заработали.
   трей и часы.
 - **Обои** — однотонный бирюзовый цвет рабочего стола той эпохи (`#008080`);
   файл изображения не нужен.
+- **Системные звуки** — звуковая схема Windows 95 из Chicago95: приветственная
+  мелодия, звуки диалогов, корзины, входа и выхода, установленные как тема
+  звуков `Linux-Classic`.
 - **Установщик** — один `./install.sh` ставит всё и настраивает Xfce: шрифты,
-  размеры иконок, композитинг, уведомления, виды Thunar, фон рабочего стола.
+  размеры иконок, композитинг, уведомления, звуки, виды Thunar, фон рабочего
+  стола.
 
 ## Установка
 
@@ -76,6 +80,13 @@ cd linux-classic
 bitmap-шрифты, установщик отключает блокирующее правило с помощью `sudo`,
 запрашивая пароль только при необходимости.
 
+Тема звуков устанавливается в `~/.local/share/sounds/Linux-Classic` и
+включается в Xfce 4.16 через XSETTINGS и `settings.ini` GTK. Встроенного звука
+входа в Xfce нет, поэтому установщик также добавляет
+`~/.config/autostart/linux-classic-startup.desktop`, который проигрывает
+приветственную мелодию. Удалите этот файл, если хотите входить в систему
+молча.
+
 После завершения установки **выйдите из сеанса Xfce и войдите снова**.
 Некоторые приложения и компоненты рабочего стола сохраняют старую тему,
 шрифты и курсоры до перезапуска; новый сеанс применяет всё согласованно.
@@ -85,6 +96,7 @@ bitmap-шрифты, установщик отключает блокирующ�
 ```bash
 cp -a Theme/Linux-Classic  ~/.themes/
 cp -a Icons/Linux-Classic  ~/.icons/
+cp -a Sounds/Linux-Classic ~/.local/share/sounds/
 cp -a Fonts/.              ~/.local/share/fonts/
 fc-cache -f
 ```
@@ -92,6 +104,22 @@ fc-cache -f
 Затем выберите `Linux-Classic` в «Внешнем виде» (стиль и иконки), в «Оконном
 менеджере» и в «Мыши» (тема курсора), а шрифты установите в `Helvetica 8` /
 `Courier 10.5`. Фон рабочего стола сделайте сплошным цветом `#008080`.
+
+Для темы звуков включите оба параметра событийных звуков в «Внешний вид» →
+«Настройки» и выберите тему:
+
+```bash
+xfconf-query -c xsettings -p /Net/SoundThemeName -s Linux-Classic
+xfconf-query -c xsettings -p /Net/EnableEventSounds -s true
+xfconf-query -c xsettings -p /Net/EnableInputFeedbackSounds -s true
+```
+
+GTK также нужны `gtk-sound-theme-name=Linux-Classic` и
+`gtk-modules=canberra-gtk-module` в `~/.config/gtk-3.0/settings.ini`.
+
+Файлы `*.disabled` — это «молчаливые» заглушки Chicago95. Переименуйте
+нужный в `.wav`, чтобы включить событие: например, `button-pressed.disabled`
+в `button-pressed.wav`.
 
 ### Bitmap-шрифты в Debian и подобных
 
@@ -109,14 +137,16 @@ sudo mv /etc/fonts/conf.d/70-no-bitmaps.conf /etc/fonts/conf.d/70-no-bitmaps.con
 ## Обновление
 
 Скачайте новый релиз и снова запустите `./install.sh`; либо замените
-перечисленные выше каталоги и выполните `fc-cache -f`. После обновления
-выйдите из сеанса Xfce и войдите снова — так же, как после первой установки.
+перечисленные выше каталоги и выполните `fc-cache -f`. Тема звуков и файл
+автозапуска тоже обновятся. После обновления выйдите из сеанса Xfce и войдите
+снова — так же, как после первой установки.
 
 ## Структура проекта
 
 ```text
 Theme/Linux-Classic   темы GTK 2, GTK 3, xfwm4, Metacity и уведомлений
 Icons/Linux-Classic   тема иконок вместе с курсорами — одно имя на всё
+Sounds/Linux-Classic  звуковая тема Windows 95 (WAV)
 Fonts/cronyx          bitmap-шрифты Cronyx Cyrillic (OTB)
 Fonts/vga             шрифты Less/More Perfect DOS VGA (TTF)
 Panel/                бэкап раскладки панели для xfce4-panel-profiles
@@ -129,18 +159,20 @@ README/computer.png   маскот этого README
 ## Благодарности
 
 Linux Classic — переработка темы **Chicago95** от grassmunk: темы GTK, рамки
-оконного менеджера, набор иконок, набор курсоров и оформление панели взяты из
-проекта [Chicago95](https://github.com/grassmunk/Chicago95), который, в свою
-очередь, основан на теме Xfce-Redmond от dbbolton.
+оконного менеджера, набор иконок, набор курсоров, оформление панели и системные
+звуки взяты из проекта
+[Chicago95](https://github.com/grassmunk/Chicago95), который, в свою очередь,
+основан на теме Xfce-Redmond от dbbolton.
 
 > Linux Classic — независимый проект. Он не связан с авторами Chicago95, не
 > одобрен и не поддерживается ими.
 
 Сторонние компоненты:
 
-- **Тема, иконки, курсоры, ресурсы панели**: производные от
+- **Тема, иконки, курсоры, ресурсы панели и системные звуки**: производные от
   [Chicago95](https://github.com/grassmunk/Chicago95) от grassmunk
-  (GPL-3.0+/MIT), на основе Xfce-Redmond от dbbolton.
+  (GPL-3.0+/MIT), на основе Xfce-Redmond от dbbolton. Звуковые файлы — это
+  классическая схема Windows 95, распространяемая вместе с Chicago95.
 - **Шрифты Cronyx Cyrillic**: классические bitmap-шрифты X11 для KOI8-R,
   переведённые в формат OTB.
 - **Шрифты DOS VGA**: Less Perfect DOS VGA и More Perfect DOS VGA от VileR

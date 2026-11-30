@@ -55,9 +55,12 @@ example): the installer disables the blocking rule so the Cronyx fonts render.
 - **Panel profile** — Whisker Menu, classic tasklist, system tray and a clock.
 - **Background** — the solid teal desktop colour of the era (`#008080`); no
   image file is needed.
+- **System sounds** — the Windows 95 sound scheme from Chicago95: the startup
+  chime, the dialog dings, the recycle-bin sound and the classic login/logout
+  sounds, installed as the `Linux-Classic` sound theme.
 - **Installer** — one `./install.sh` installs everything and tunes Xfce:
-  fonts, icon sizes, compositing, notifications, Thunar views and the desktop
-  background.
+  fonts, icon sizes, compositing, notifications, sounds, Thunar views and the
+  desktop background.
 
 ## Installation
 
@@ -74,6 +77,12 @@ profile and applies the Xfce settings via `xfconf-query`. If fontconfig blocks
 bitmap fonts, it disables the blocking rule with `sudo`, asking for the
 password only when needed.
 
+The sound theme is installed to `~/.local/share/sounds/Linux-Classic` and
+enabled in Xfce 4.16 through XSETTINGS and GTK's `settings.ini`. Xfce has no
+built-in login sound, so the installer also adds
+`~/.config/autostart/linux-classic-startup.desktop`, which plays the classic
+startup chime. Remove that file if you prefer a silent login.
+
 After the installer finishes, **log out of the Xfce session and log back in**.
 Some applications and desktop components keep the old theme, fonts and cursors
 until they are restarted; a fresh session applies everything consistently.
@@ -83,6 +92,7 @@ until they are restarted; a fresh session applies everything consistently.
 ```bash
 cp -a Theme/Linux-Classic  ~/.themes/
 cp -a Icons/Linux-Classic  ~/.icons/
+cp -a Sounds/Linux-Classic ~/.local/share/sounds/
 cp -a Fonts/.              ~/.local/share/fonts/
 fc-cache -f
 ```
@@ -90,6 +100,22 @@ fc-cache -f
 Then pick `Linux-Classic` in Appearance (style and icons), Window Manager and
 Mouse (cursor theme), and set the fonts to `Helvetica 8` / `Courier 10.5`.
 Set the desktop background to a solid colour, `#008080`.
+
+For the sound theme, enable both event-sound options in Appearance → Settings
+and select the theme with:
+
+```bash
+xfconf-query -c xsettings -p /Net/SoundThemeName -s Linux-Classic
+xfconf-query -c xsettings -p /Net/EnableEventSounds -s true
+xfconf-query -c xsettings -p /Net/EnableInputFeedbackSounds -s true
+```
+
+GTK also needs `gtk-sound-theme-name=Linux-Classic` and
+`gtk-modules=canberra-gtk-module` in `~/.config/gtk-3.0/settings.ini`.
+
+The `*.disabled` files are Chicago95's silent placeholders. Rename one to
+`.wav` to enable that event; for example, `button-pressed.disabled` becomes
+`button-pressed.wav`.
 
 ### Bitmap fonts on Debian and friends
 
@@ -106,14 +132,16 @@ file the same way.
 ## Updating
 
 Download the new release and run `./install.sh` again; or replace the
-directories listed above and run `fc-cache -f`. Then log out of Xfce and log
-back in, just as after a fresh installation.
+directories listed above and run `fc-cache -f`. The sound theme and the
+startup entry are refreshed as well. Then log out of Xfce and log back in,
+just as after a fresh installation.
 
 ## Project structure
 
 ```text
 Theme/Linux-Classic   GTK 2, GTK 3, xfwm4, Metacity and notify themes
 Icons/Linux-Classic   icon theme with the cursor set — one name for both
+Sounds/Linux-Classic  classic Windows 95 sound theme (WAV)
 Fonts/cronyx          Cronyx Cyrillic bitmap fonts (OTB)
 Fonts/vga             Less/More Perfect DOS VGA fonts (TTF)
 Panel/                xfce4-panel-profiles backup of the panel layout
@@ -135,9 +163,10 @@ on Xfce-Redmond by dbbolton.
 
 Third-party components:
 
-- **Theme, icons, cursors, panel assets**: derived from
+- **Theme, icons, cursors, panel assets and system sounds**: derived from
   [Chicago95](https://github.com/grassmunk/Chicago95) by grassmunk
-  (GPL-3.0+/MIT), based on Xfce-Redmond by dbbolton.
+  (GPL-3.0+/MIT), based on Xfce-Redmond by dbbolton. The sound files are the
+  classic Windows 95 scheme distributed with Chicago95.
 - **Cronyx Cyrillic fonts**: the classic X11 KOI8-R bitmap font set,
   converted to the OTB format.
 - **DOS VGA fonts**: Less Perfect DOS VGA and More Perfect DOS VGA by VileR

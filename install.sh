@@ -1,7 +1,7 @@
 #!/bin/sh
 # Linux Classic - installer for Xfce 4.16.
-# Installs the GTK/xfwm4 theme, the icon+cursors theme, the bitmap fonts
-# and the panel profile, then applies the Xfce settings.
+# Installs the GTK/xfwm4 theme, the icon+cursors theme, the sound theme,
+# the bitmap fonts and the panel profile, then applies the Xfce settings.
 set -eu
 
 SRC=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -11,6 +11,7 @@ NAME=Linux-Classic
 THEME_DIR="$HOME/.themes"
 ICON_DIR="$HOME/.icons"
 FONT_DIR="$HOME/.local/share/fonts"
+SOUND_DIR="$HOME/.local/share/sounds"
 
 # Names used by older releases, when icons and cursors were split up.
 LEGACY_ICONS="Linux-Classic-tux Linux-Classic_Standard_Cursors"
@@ -26,6 +27,38 @@ have_session() {
 prop() { # channel property type value
     if ! xfconf-query -c "$1" -p "$2" -s "$4" 2>/dev/null; then
         xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4"
+    fi
+}
+
+# GTK 3 reads the sound theme name and the event-sound switches from its
+# settings.ini. Xfce 4.16 publishes the switches through XSETTINGS as well,
+# but not the theme name, so the file is written directly. Existing keys and
+# sections are preserved.
+GTK3_INI="$HOME/.config/gtk-3.0/settings.ini"
+gtk3_setting() { # key value
+    mkdir -p "$(dirname "$GTK3_INI")"
+    touch "$GTK3_INI"
+    if grep -q "^$1=" "$GTK3_INI"; then
+        sed -i "s|^$1=.*|$1=$2|" "$GTK3_INI"
+    elif grep -q '^\[Settings\]' "$GTK3_INI"; then
+        sed -i "/^\[Settings\]/a $1=$2" "$GTK3_INI"
+    else
+        printf '[Settings]\n%s=%s\n' "$1" "$2" >>"$GTK3_INI"
+    fi
+}
+
+# The canberra GTK module turns widget signals into sound-theme lookups.
+# Keep any modules the user already loads and only add ours once.
+gtk3_add_module() { # module
+    mkdir -p "$(dirname "$GTK3_INI")"
+    touch "$GTK3_INI"
+    if grep -q "^gtk-modules=.*$1" "$GTK3_INI"; then
+        return 0
+    fi
+    if grep -q '^gtk-modules=' "$GTK3_INI"; then
+        sed -i "s|^gtk-modules=\(.*\)|gtk-modules=$1:\1|" "$GTK3_INI"
+    else
+        gtk3_setting gtk-modules "$1"
     fi
 }
 
@@ -83,15 +116,30 @@ for f in 70-no-bitmaps.conf 70-no-bitmaps-except-emoji.conf; do
     fi
 done
 
-echo "==> Installing theme, icons, cursors and fonts"
-mkdir -p "$THEME_DIR" "$ICON_DIR" "$FONT_DIR"
-rm -rf "$THEME_DIR/$NAME" "$ICON_DIR/$NAME"
+echo "==> Installing theme, icons, cursors, sounds and fonts"
+mkdir -p "$THEME_DIR" "$ICON_DIR" "$FONT_DIR" "$SOUND_DIR" "$HOME/.config/autostart"
+rm -rf "$THEME_DIR/$NAME" "$ICON_DIR/$NAME" "$SOUND_DIR/$NAME"
 for old in $LEGACY_ICONS; do
     rm -rf "$ICON_DIR/$old"
 done
 cp -a "$SRC/Theme/$NAME" "$THEME_DIR/"
 cp -a "$SRC/Icons/$NAME" "$ICON_DIR/"
 cp -a "$SRC/Fonts/." "$FONT_DIR/"
+cp -a "$SRC/Sounds/$NAME" "$SOUND_DIR/"
+if command -v canberra-gtk-play >/dev/null 2>&1; then
+    cp -a "$SRC/Sounds/linux-classic-startup.desktop" "$HOME/.config/autostart/"
+else
+    echo "    canberra-gtk-play not found; the sound theme is installed but"
+    echo "    event sounds need libcanberra-gtk3-module/gnome-session-canberra"
+fi
+
+# GTK 3 needs both the theme name and the canberra module; settings.ini is
+# the only place Xfce 4.16 reads these from. The same switches are also put
+# into xfconf below when a session is running.
+gtk3_setting gtk-sound-theme-name "$NAME"
+gtk3_setting gtk-enable-event-sounds true
+gtk3_setting gtk-enable-input-feedback-sounds true
+gtk3_add_module canberra-gtk-module
 
 if command -v fc-cache >/dev/null 2>&1; then
     fc-cache -f >/dev/null 2>&1 || true
@@ -126,11 +174,19 @@ fi
 if have_session; then
     echo "==> Applying the Xfce settings"
 
-    # One name for everything: style, window manager, icons and cursors.
+    # One name for everything: style, window manager, icons, cursors and
+    # the sound theme.
     prop xsettings /Net/ThemeName string "$NAME"
     prop xsettings /Net/IconThemeName string "$NAME"
     prop xsettings /Gtk/CursorThemeName string "$NAME"
     prop xfwm4 /general/theme string "$NAME"
+
+    # Classic Windows 95 event sounds. The scheme intentionally leaves menu
+    # and button feedback files disabled, so enabling input feedback does not
+    # add clicks unless the user renames the .disabled files.
+    prop xsettings /Net/SoundThemeName string "$NAME"
+    prop xsettings /Net/EnableEventSounds bool true
+    prop xsettings /Net/EnableInputFeedbackSounds bool true
 
     # Pixel fonts: Cronyx Helvetica for the UI and titles, Cronyx Courier for
     # monospace (Notepad, terminal). The sizes are picked so the requested
