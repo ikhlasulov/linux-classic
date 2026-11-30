@@ -56,7 +56,8 @@ example): the installer disables the blocking rule so the Cronyx fonts render.
 - **Background** — the solid teal desktop colour of the era (`#008080`); no
   image file is needed.
 - **Installer** — one `./install.sh` installs everything and tunes Xfce:
-  fonts, icon sizes, compositing, Thunar views and the desktop background.
+  fonts, icon sizes, compositing, notifications, Thunar views and the desktop
+  background.
 
 ## Installation
 

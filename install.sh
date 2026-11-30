@@ -140,6 +140,12 @@ if have_session; then
     prop xsettings /Gtk/MonospaceFontName string "Courier 10.5"
     prop xfwm4 /general/title_font string "Helvetica Bold 8"
 
+    # Notifications: the Linux Classic notification style, bottom-right
+    # placement and a fully opaque window, matching the classic look.
+    prop xfce4-notifyd /theme string "$NAME"
+    prop xfce4-notifyd /notify-location uint 3
+    prop xfce4-notifyd /initial-opacity double 1.0
+
     # Desktop icons: 32px, no hover tooltips.
     prop xfce4-desktop /desktop-icons/icon-size int 32
     prop xfce4-desktop /desktop-icons/show-tooltips bool false
