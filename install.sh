@@ -144,6 +144,15 @@ for f in 70-no-bitmaps.conf 70-no-bitmaps-except-emoji.conf; do
     fi
 done
 
+# Do not remove an existing installation unless the release is complete:
+# otherwise a truncated download would leave the user without a theme.
+for path in "Theme/$NAME" "Icons/$NAME" "Sounds/$NAME" Fonts Terminal/terminalrc; do
+    if [ ! -e "$SRC/$path" ]; then
+        echo "error: $path is missing from $SRC; download the release again" >&2
+        exit 1
+    fi
+done
+
 echo "==> Installing theme, icons, cursors, sounds and fonts"
 mkdir -p "$THEME_DIR" "$ICON_DIR" "$FONT_DIR" "$SOUND_DIR" "$HOME/.config/autostart"
 rm -rf "$THEME_DIR/$NAME" "$ICON_DIR/$NAME" "$SOUND_DIR/$NAME"
