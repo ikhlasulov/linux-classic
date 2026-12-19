@@ -146,7 +146,9 @@ done
 
 # Do not remove an existing installation unless the release is complete:
 # otherwise a truncated download would leave the user without a theme.
-for path in "Theme/$NAME" "Icons/$NAME" "Sounds/$NAME" Fonts Terminal/terminalrc; do
+for path in "Theme/$NAME" "Icons/$NAME" "Sounds/$NAME" \
+    Sounds/linux-classic-startup.desktop Fonts Terminal/terminalrc \
+    Panel/panel.tar.bz2; do
     if [ ! -e "$SRC/$path" ]; then
         echo "error: $path is missing from $SRC; download the release again" >&2
         exit 1
