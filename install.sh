@@ -40,8 +40,8 @@ GTK3_INI="$HOME/.config/gtk-3.0/settings.ini"
 gtk3_setting() { # key value
     mkdir -p "$(dirname "$GTK3_INI")"
     touch "$GTK3_INI"
-    if grep -q "^$1=" "$GTK3_INI"; then
-        sed -i "s|^$1=.*|$1=$2|" "$GTK3_INI"
+    if grep -q "^$1[[:space:]]*=" "$GTK3_INI"; then
+        sed -i "s|^$1[[:space:]]*=.*|$1=$2|" "$GTK3_INI"
     elif grep -q '^\[Settings\]' "$GTK3_INI"; then
         sed -i "/^\[Settings\]/a $1=$2" "$GTK3_INI"
     else
@@ -54,11 +54,15 @@ gtk3_setting() { # key value
 gtk3_add_module() { # module
     mkdir -p "$(dirname "$GTK3_INI")"
     touch "$GTK3_INI"
-    if grep -q "^gtk-modules=.*$1" "$GTK3_INI"; then
+    if grep -q "^gtk-modules[[:space:]]*=.*$1" "$GTK3_INI"; then
         return 0
     fi
-    if grep -q '^gtk-modules=' "$GTK3_INI"; then
-        sed -i "s|^gtk-modules=\(.*\)|gtk-modules=$1:\1|" "$GTK3_INI"
+    if grep -q '^gtk-modules[[:space:]]*=' "$GTK3_INI"; then
+        if grep -q '^gtk-modules[[:space:]]*=[[:space:]]*[^[:space:]]' "$GTK3_INI"; then
+            sed -i "s|^gtk-modules[[:space:]]*=[[:space:]]*\(.*\)|gtk-modules=$1:\1|" "$GTK3_INI"
+        else
+            sed -i "s|^gtk-modules[[:space:]]*=.*|gtk-modules=$1|" "$GTK3_INI"
+        fi
     else
         gtk3_setting gtk-modules "$1"
     fi
